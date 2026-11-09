@@ -1,0 +1,19 @@
+{
+  "name": "Windows 系统监控",
+  "sampleSeconds": 10,
+  "processes": ["java.exe", "node.exe"],
+  "services": [],
+  "websites": [],
+  "ports": [],
+  "mcsm": {
+    "baseUrl": "http://127.0.0.1:23333",
+    "instances": []
+  },
+  "onebot": {
+    "enabled": false,
+    "apiUrl": "http://127.0.0.1:3001",
+    "eventUrl": "ws://127.0.0.1:3001",
+    "adminIds": [],
+    "commandPrefix": "/监控"
+  }
+}

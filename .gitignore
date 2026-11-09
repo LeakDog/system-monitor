@@ -1,0 +1,27 @@
+.tools/
+.cache/
+target/
+dist/
+reports/
+logs/
+
+# Local configuration: only examples belong in Git.
+config/*.json
+!config/*.example.json
+deployment/instance.json
+deployment/local-*.json
+deployment/verification.md
+
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+*.jks
+*.keystore
+*.pem
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+.DS_Store
