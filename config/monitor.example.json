@@ -9,6 +9,25 @@
     "baseUrl": "http://127.0.0.1:23333",
     "instances": []
   },
+  "notifications": {
+    "privateIds": [],
+    "groupIds": [],
+    "alerts": {
+      "enabled": false,
+      "checkSeconds": 60,
+      "consecutiveFailures": 3,
+      "repeatSeconds": 1800,
+      "recovery": true,
+      "cpuPercent": 90,
+      "memoryPercent": 90,
+      "diskPercent": 95,
+      "checkProcesses": true,
+      "checkServices": true,
+      "checkEndpoints": true,
+      "instances": []
+    },
+    "push": { "enabled": false, "intervalMinutes": 60 }
+  },
   "onebot": {
     "enabled": false,
     "apiUrl": "http://127.0.0.1:3001",

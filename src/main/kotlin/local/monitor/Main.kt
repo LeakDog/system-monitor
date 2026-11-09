@@ -32,12 +32,17 @@ fun main(args: Array<String>) {
                     return
                 }
                 val scheduler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "metrics-sampler").apply { isDaemon = true } }
+                val notificationScheduler = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "notifications").apply { isDaemon = true } }
+                val notifier = OneBotNotifier(config.onebot, secrets.onebotAccessToken)
+                val settings = commands.notificationSettings()
+                val notifications = Notifications(settings, commands::notificationReport, notifier::send)
                 val done = CountDownLatch(1)
                 val closed = AtomicBoolean()
                 val bridge = OneBotBridge(config.onebot, secrets.onebotAccessToken, commands)
                 fun stop() {
                     if (closed.compareAndSet(false, true)) {
                         scheduler.shutdownNow()
+                        notificationScheduler.shutdownNow()
                         bridge.close()
                         done.countDown()
                     }
@@ -48,6 +53,9 @@ fun main(args: Array<String>) {
                     scheduler.scheduleWithFixedDelay({
                         try { commands.sample() } catch (e: Exception) { log.error("采样失败: {}", e.javaClass.simpleName) }
                     }, config.sampleSeconds, config.sampleSeconds, TimeUnit.SECONDS)
+                    notificationScheduler.scheduleWithFixedDelay({
+                        try { notifications.tick() } catch (e: Exception) { log.warn("自动推送检查失败: {}", e.javaClass.simpleName) }
+                    }, 1, 1, TimeUnit.SECONDS)
                     log.info("{} 已启动；每 {} 秒采样；OneBot {}", config.name, config.sampleSeconds, if (config.onebot.enabled) "启用" else "关闭（暂缓连接）")
                     log.info("控制台输入 help 查看指令，report 生成图片，stop 正常退出")
                     Thread({
@@ -66,6 +74,8 @@ fun main(args: Array<String>) {
                 } finally {
                     stop()
                     scheduler.awaitTermination(5, TimeUnit.SECONDS)
+                    notificationScheduler.awaitTermination(15, TimeUnit.SECONDS)
+                    notifier.close()
                     try { Runtime.getRuntime().removeShutdownHook(hook) } catch (_: IllegalStateException) { }
                 }
                 log.info("监控程序已正常退出")
